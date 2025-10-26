@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Dashboard - Vendor | HaatBazaar</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <div class="header">
+    <div class="brand">
+      <img src="images/logo.png" alt="logo">
+      <div>
+        <div style="font-weight:700;color:#166831;">HaatBazaar</div>
+        <div class="muted" style="font-size:12px;">Vendor Dashboard</div>
+      </div>
+    </div>
+
+    <div class="searchbar">
+      <input type="search" placeholder="search products here" id="searchVendor">
+    </div>
+
+    <div class="header-right">
+      <a href="profile.html" class="muted">Profile</a>
+      <a href="login.html" class="muted">Log out</a>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="hero">
+      <div class="hero-left">
+        <h2>SOURCE & SELL LOCALLY</h2>
+        <p>List your produce, set offers, and participate in procurement bidding. Manage your listings and track bids from buyers or procurement teams.</p>
+      </div>
+      <div class="badge center">Vendor Tools</div>
+    </div>
+
+    <div class="section">
+      <h3>Products (Manage & Bid)</h3>
+      <div id="vendorGrid" class="product-grid"></div>
+    </div>
+
+    <div class="section">
+      <h3>Active Bids</h3>
+      <div id="myBids" class="bids-list"></div>
+    </div>
+
+  </div>
+
+  <!-- Bid Modal (hidden by default) -->
+  <div id="bidModalBackdrop" style="display:none;" class="modal-backdrop">
+    <div class="modal">
+      <h4 id="modalTitle">Place a Bid</h4>
+      <label>Product</label>
+      <input type="text" id="modalProduct" readonly />
+      <label>Your Bid Amount (Rs)</label>
+      <input type="number" id="modalAmount" min="1" />
+      <label>Details (optional)</label>
+      <input type="text" id="modalNote" placeholder="e.g. delivery capacity, min order size" />
+      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:12px;">
+        <button id="modalCancel">Cancel</button>
+        <button id="modalSubmit" class="add-btn">Submit Bid</button>
+      </div>
+
+      <div style="margin-top:12px;">
+        <strong>Previous Bids</strong>
+        <div id="modalBidsList" class="bids-list"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const vendorProducts = [
+  {id:101, title:'Green Pumpkin - 1kg', price:'Rs117.00', img:'images/background.jpg'},
+  {id:102, title:'Bell Pepper - 1kg', price:'Rs560.00', img:'images/background.jpg'},
+  {id:103, title:'Beetroot - 500g', price:'Rs80.00', img:'images/background.jpg'},
+  {id:104, title:'Tomato - 1kg', price:'Rs105.00', img:'images/background.jpg'}
+];
+
+let bids = []; // store bids locally for demo
+
+function vendorCard(p) {
+  const d=document.createElement('div'); d.className='product-card';
+  d.innerHTML = `
+    <img src="${p.img}">
+    <div class="product-info"><h4>${p.title}</h4><p class="muted">${p.price}</p></div>
+    <div class="product-actions">
+      <button class="add-btn bidBtn" data-id="${p.id}">Place Bid</button>
+      <button class="add-btn" style="background:#166831" data-id="${p.id}" onclick="editProduct(${p.id})">Edit</button>
+    </div>
+  `;
+  d.querySelector('.bidBtn').onclick = () => openBidModal(p);
+  return d;
+}
+
+function renderVendorGrid() {
+  const g = document.getElementById('vendorGrid'); g.innerHTML='';
+  vendorProducts.forEach(p=> g.appendChild(vendorCard(p)));
+}
+
+function openBidModal(product) {
+  document.getElementById('bidModalBackdrop').style.display='flex';
+  document.getElementById('modalProduct').value = product.title;
+  document.getElementById('modalAmount').value = '';
+  document.getElementById('modalNote').value = '';
+  // list existing bids for this product
+  const list = document.getElementById('modalBidsList');
+  list.innerHTML = '';
+  bids.filter(b => b.productId === product.id).forEach(b => {
+    const el = document.createElement('div'); el.className='bid-item';
+    el.innerHTML = `<div>${b.vendor}</div><div>Rs ${b.amount}</div>`;
+    list.appendChild(el);
+  });
+  // save current product id on modalSubmit button dataset
+  document.getElementById('modalSubmit').dataset.productId = product.id;
+}
+
+document.getElementById('modalCancel').onclick = () => document.getElementById('bidModalBackdrop').style.display='none';
+
+document.getElementById('modalSubmit').onclick = function() {
+  const pid = parseInt(this.dataset.productId);
+  const amount = parseFloat(document.getElementById('modalAmount').value);
+  const note = document.getElementById('modalNote').value;
+  if(!amount || amount <= 0) { alert('Enter a valid amount'); return; }
+  const vendorName = 'MyVendor (demo)'; // you can replace with logged-in vendor name
+  const newBid = {productId: pid, vendor: vendorName, amount, note, time: new Date().toLocaleString()};
+  bids.push(newBid);
+  document.getElementById('bidModalBackdrop').style.display='none';
+  renderMyBids();
+  alert('Bid submitted (demo)');
+};
+
+function renderMyBids(){
+  const ans = document.getElementById('myBids'); ans.innerHTML='';
+  if(bids.length===0){ ans.innerHTML = '<div class="muted">No active bids yet.</div>'; return; }
+  bids.forEach(b=>{
+    const el = document.createElement('div'); el.className='bid-item';
+    el.innerHTML = `<div><strong>${b.vendor}</strong><div class="muted">${b.time}</div></div><div>Rs ${b.amount}</div>`;
+    ans.appendChild(el);
+  });
+}
+
+function editProduct(id){ alert('Open edit product UI (demo)'); }
+
+document.getElementById('searchVendor').addEventListener('input', (e)=>{
+  const q=e.target.value.toLowerCase();
+  document.querySelectorAll('#vendorGrid .product-card').forEach(card=>{
+    card.style.display = card.querySelector('h4').textContent.toLowerCase().includes(q) ? 'flex' : 'none';
+  });
+});
+
+renderVendorGrid();
+renderMyBids();
+</script>
+
+</body>
+</html>

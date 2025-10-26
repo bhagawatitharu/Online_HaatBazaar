@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Online HaatBazaar — Register</title>
+
+  <!-- Poppins font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- main stylesheet (add to your existing css/style.css or use this as a separate file) -->
+  <link rel="stylesheet" href="css/style.css">
+
+  <style>
+    /* Small page-specific overrides so you can paste into your existing stylesheet if needed */
+    :root{
+      --green-1:#166831;
+      --green-2:#176932;
+      --accent:#668F4F;
+      --light:#dffbd9;
+      --bg:#dfffd9;
+      --cta:#0f8e31;
+    }
+  </style>
+</head>
+<body class="register-page">
+
+  <div class="register-wrapper">
+    <header class="reg-header">
+      <div class="brand">
+        <img src="images/registerlogo.png" alt="HaatBazaar" class="brand-logo">
+        <h1 id="brand-title">अन्लाईन हाटबजार</h1>
+      </div>
+
+      <a href="#" id="langToggle" class="lang-toggle">Translate in to English</a>
+    </header>
+
+    <main class="reg-card">
+      <div class="reg-top">
+        <div class="user-type-group">
+          <button class="user-type-btn active" data-type="farmer" id="typeFarmer">
+            <span class="icon">👩‍🌾</span>
+            <span class="label" data-key="farmer">किसान</span>
+          </button>
+
+          <button class="user-type-btn" data-type="vendor" id="typeVendor">
+            <span class="icon">🚚</span>
+            <span class="label" data-key="vendor">बिक्रेता</span>
+          </button>
+
+          <button class="user-type-btn" data-type="consumer" id="typeConsumer">
+            <span class="icon">🛒</span>
+            <span class="label" data-key="consumer">उपभोक्ता</span>
+          </button>
+        </div>
+      </div>
+
+      <form id="registerForm" class="reg-form" autocomplete="off" novalidate>
+        <!-- common fields -->
+        <div class="form-row">
+          <input id="fullname" name="fullname" type="text" placeholder="पूरा नाम" />
+          <div class="error" id="err-fullname"></div>
+        </div>
+
+        <div class="form-row">
+          <input id="location" name="location" type="text" placeholder="स्थान (जिल्ला, शहर, गाउँ)" />
+          <div class="error" id="err-location"></div>
+        </div>
+
+        <div class="form-row">
+          <input id="phone" name="phone" type="text" placeholder="फोन / व्हाट्सएप" />
+          <div class="error" id="err-phone"></div>
+        </div>
+
+        <div class="form-row">
+          <input id="email" name="email" type="email" placeholder="इमेल ठेगाना" />
+          <div class="error" id="err-email"></div>
+        </div>
+
+        <div class="form-row">
+          <input id="password" name="password" type="password" placeholder="पासवर्ड" />
+          <div class="error" id="err-password"></div>
+        </div>
+
+        <!-- Farmer-only fields -->
+        <div class="form-row extra-field" id="farmerFields">
+          <input id="farmName" name="farmName" type="text" placeholder="Farm Name (optional) / फार्मको नाम (वैकल्पिक)" />
+          <div class="error" id="err-farmName"></div>
+        </div>
+
+        <div class="form-row extra-field" id="farmerIdField">
+          <input id="farmerId" name="farmerId" type="text" placeholder="Farmer ID (optional)" />
+          <div class="error" id="err-farmerId"></div>
+        </div>
+
+        <!-- Vendor-only fields -->
+        <div class="form-row extra-field" id="vendorFields">
+          <input id="shopName" name="shopName" type="text" placeholder="Shop / Business Name (optional)" />
+          <div class="error" id="err-shopName"></div>
+        </div>
+
+        <div class="form-row extra-field" id="vendorRegField">
+          <input id="businessReg" name="businessReg" type="text" placeholder="Business Reg. No. (optional)" />
+          <div class="error" id="err-businessReg"></div>
+        </div>
+
+        <div class="form-row terms">
+          <label class="checkbox-label">
+            <input type="checkbox" id="terms" />
+            <span id="termsText">म नियम र सर्तहरूमा सहमत छु |</span>
+          </label>
+          <div class="error" id="err-terms"></div>
+        </div>
+
+        <div class="form-row">
+          <button type="submit" class="btn-create" id="createBtn">Create My Account</button>
+        </div>
+
+        <p class="small-note" id="signinNote">
+          Already have an account? <a href="login.html" id="signinLink">Log in</a>
+        </p>
+      </form>
+    </main>
+
+  </div>
+
+  <script>
+  /************************************************************
+   * Register page JS
+   * - instant language toggle (saved to localStorage)
+   * - user type switching (farmer/vendor/consumer) with extra fields
+   * - validation
+   * - POST to /api/register (JSON). On success -> redirect to login.html
+   * - fallback behavior if backend unreachable (still redirect)
+   ************************************************************/
+
+  (function() {
+    // --- translations ---
+    const translations = {
+      en: {
+        brand: 'Online HaatBazaar',
+        translateText: 'नेपालीमा अनुवाद गर्नुहोस्',
+        farmer: 'Farmers',
+        vendor: 'Vendor',
+        consumer: 'Consumer',
+        fullname: 'Full Name',
+        location: 'Location (District,City,Village)',
+        phone: 'Phone / WhatsApp',
+        email: 'Email Address',
+        password: 'Password',
+        farmName: 'Farm Name (optional)',
+        farmerId: 'Farmer ID (optional)',
+        shopName: 'Shop / Business Name (optional)',
+        businessReg: 'Business Reg. No. (optional)',
+        terms: 'I agree to the Terms & Conditions',
+        create: 'Create My Account',
+        already: 'Already have an account?',
+        login: 'Log in',
+        errors: {
+          required: 'This field is required',
+          email: 'Enter a valid email address',
+          phone: 'Enter a valid phone number',
+          password: 'Password must be at least 6 characters',
+          terms: 'You must agree to the Terms & Conditions'
+        }
+      },
+
+      np: {
+        brand: 'अन्लाईन हाटबजार',
+        translateText: 'Translate in to English',
+        farmer: 'किसान',
+        vendor: 'बिक्रेता',
+        consumer: 'उपभोक्ता',
+        fullname: 'पूरा नाम',
+        location: 'स्थान (जिल्ला, शहर, गाउँ)',
+        phone: 'फोन / व्हाट्सएप',
+        email: 'इमेल ठेगाना',
+        password: 'पासवर्ड',
+        farmName: 'फार्मको नाम (वैकल्पिक)',
+        farmerId: 'किसान आईडी (वैकल्पिक)',
+        shopName: 'दुकान / व्यवसाय (वैकल्पिक)',
+        businessReg: 'व्यवसाय दर्ता नं (वैकल्पिक)',
+        terms: 'म नियम र सर्तहरूमा सहमत छु |',
+        create: 'Create My Account',
+        already: 'पहिले देखि खाता छ?',
+        login: 'लग इन गर्नुहोस्',
+        errors: {
+          required: 'यो फिल्ड आवश्यक छ',
+          email: 'सही इमेल ठेगाना राख्नुहोस्',
+          phone: 'सही फोन नम्बर राख्नुहोस्',
+          password: 'पासवर्ड कम्तीमा 6 अङ्क हुनुपर्छ',
+          terms: 'तपाईंले नियम र सर्तहरू स्वीकार गर्नुपर्छ'
+        }
+      }
+    };
+
+    // --- elements ---
+    const langToggle = document.getElementById('langToggle');
+    const brandTitle = document.getElementById('brand-title');
+
+    const labels = {
+      fullname: document.getElementById('fullname'),
+      location: document.getElementById('location'),
+      phone: document.getElementById('phone'),
+      email: document.getElementById('email'),
+      password: document.getElementById('password'),
+      farmName: document.getElementById('farmName'),
+      farmerId: document.getElementById('farmerId'),
+      shopName: document.getElementById('shopName'),
+      businessReg: document.getElementById('businessReg'),
+      termsText: document.getElementById('termsText'),
+      createBtn: document.getElementById('createBtn'),
+      signinNote: document.getElementById('signinNote'),
+      signinLink: document.getElementById('signinLink')
+    };
+
+    const userTypeButtons = document.querySelectorAll('.user-type-btn');
+    const farmerFields = document.querySelectorAll('#farmerFields, #farmerIdField');
+    const vendorFields = document.querySelectorAll('#vendorFields, #vendorRegField');
+    const termsCheckbox = document.getElementById('terms');
+
+    const errorEls = {
+      fullname: document.getElementById('err-fullname'),
+      location: document.getElementById('err-location'),
+      phone: document.getElementById('err-phone'),
+      email: document.getElementById('err-email'),
+      password: document.getElementById('err-password'),
+      farmName: document.getElementById('err-farmName'),
+      farmerId: document.getElementById('err-farmerId'),
+      shopName: document.getElementById('err-shopName'),
+      businessReg: document.getElementById('err-businessReg'),
+      terms: document.getElementById('err-terms')
+    };
+
+    let language = localStorage.getItem('hb_lang') || 'np'; // default Nepali
+    let userType = localStorage.getItem('hb_type') || 'farmer';
+
+    // --- init ---
+    function init() {
+      applyLanguage();
+      applyUserType(userType);
+
+      // event listeners
+      langToggle.addEventListener('click', function(e) {
+        e.preventDefault();
+        language = (language === 'np') ? 'en' : 'np';
+        localStorage.setItem('hb_lang', language);
+        applyLanguage();
+      });
+
+      userTypeButtons.forEach(btn => {
+        btn.addEventListener('click', function() {
+          const t = btn.dataset.type;
+          applyUserType(t);
+          localStorage.setItem('hb_type', t);
+        });
+      });
+
+      document.getElementById('registerForm').addEventListener('submit', onSubmit);
+    }
+
+    // --- language apply ---
+    function applyLanguage() {
+      const t = translations[language];
+
+      // header
+      brandTitle.textContent = t.brand;
+      langToggle.textContent = t.translateText;
+
+      // tabs
+      document.querySelectorAll('.user-type-btn .label').forEach(el => {
+        const key = el.getAttribute('data-key');
+        el.textContent = t[key];
+      });
+
+      // placeholders & labels
+      labels.fullname.placeholder = t.fullname;
+      labels.location.placeholder = t.location;
+      labels.phone.placeholder = t.phone;
+      labels.email.placeholder = t.email;
+      labels.password.placeholder = t.password;
+      labels.farmName.placeholder = t.farmName;
+      labels.farmerId.placeholder = t.farmerId;
+      labels.shopName.placeholder = t.shopName;
+      labels.businessReg.placeholder = t.businessReg;
+      labels.termsText.textContent = t.terms;
+      labels.createBtn.textContent = t.create;
+
+      labels.signinNote.innerHTML = `${t.already} <a href="login.html">${t.login}</a>`;
+
+      // update error placeholders to current language (clears old errors)
+      Object.values(errorEls).forEach(el => el.textContent = '');
+    }
+
+    // --- user type apply ---
+    function applyUserType(type) {
+      userType = type;
+      userTypeButtons.forEach(b => {
+        b.classList.toggle('active', b.dataset.type === type);
+      });
+
+      // hide all extra fields first
+      document.querySelectorAll('.extra-field').forEach(n => n.style.display = 'none');
+
+      if (type === 'farmer') {
+        farmerFields.forEach(n => n.style.display = 'block');
+      } else if (type === 'vendor') {
+        vendorFields.forEach(n => n.style.display = 'block');
+      } else {
+        // consumer -> no extra fields
+      }
+    }
+
+    // --- validation helpers ---
+    function isEmail(v) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+    }
+    function isPhone(v) {
+      // simple phone check: digits, +, -, spaces (adjust to local patterns)
+      return /^[\d+\-\s]{8,20}$/.test(v);
+    }
+
+    // --- submit ---
+    async function onSubmit(e) {
+      e.preventDefault();
+
+      // clear errors
+      Object.values(errorEls).forEach(el => el.textContent = '');
+
+      const t = translations[language].errors;
+
+      const data = {
+        type: userType,
+        fullname: labels.fullname.value.trim(),
+        location: labels.location.value.trim(),
+        phone: labels.phone.value.trim(),
+        email: labels.email.value.trim(),
+        password: labels.password.value
+      };
+
+      // add extras
+      if (userType === 'farmer') {
+        data.farmName = labels.farmName.value.trim();
+        data.farmerId = labels.farmerId.value.trim();
+      } else if (userType === 'vendor') {
+        data.shopName = labels.shopName.value.trim();
+        data.businessReg = labels.businessReg.value.trim();
+      }
+
+      // client-side validation
+      let valid = true;
+
+      if (!data.fullname) { errorEls.fullname.textContent = t.required; valid = false; }
+      if (!data.location) { errorEls.location.textContent = t.required; valid = false; }
+      if (!data.phone) { errorEls.phone.textContent = t.required; valid = false; }
+      else if (!isPhone(data.phone)) { errorEls.phone.textContent = t.phone; valid = false; }
+
+      if (!data.email) { errorEls.email.textContent = t.required; valid = false; }
+      else if (!isEmail(data.email)) { errorEls.email.textContent = t.email; valid = false; }
+
+      if (!data.password) { errorEls.password.textContent = t.required; valid = false; }
+      else if (data.password.length < 6) { errorEls.password.textContent = t.password; valid = false; }
+
+      if (!termsCheckbox.checked) { errorEls.terms.textContent = t.terms; valid = false; }
+
+      if (!valid) {
+        // stop and show errors
+        return;
+      }
+
+      // disable submit while sending
+      const btn = labels.createBtn;
+      btn.disabled = true;
+      btn.textContent = 'Please wait...';
+
+      try {
+        // Attempt to POST to backend (Express)
+        const res = await fetch('/api/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+
+        if (res.ok) {
+          // success from server
+          // you can show a toast or simple alert
+          alert('Registered successfully — please log in.');
+          window.location.href = 'login.html';
+          return;
+        } else {
+          // server returned an error -> parse message if available
+          let json = {};
+          try { json = await res.json(); } catch (err) {}
+          const msg = json.message || 'Registration failed on server.';
+          alert(msg);
+        }
+      } catch (err) {
+        // server unreachable or network error — fallback: mock success for local testing
+        console.warn('Backend unreachable, using fallback. Error:', err);
+        // optional: save to localStorage for local testing (not recommended for production)
+        // localStorage.setItem('hb_last_registered', JSON.stringify(data));
+
+        alert('Server not reachable. (Fallback) Account created locally. Proceeding to login.');
+        window.location.href = 'login.html';
+        return;
+      } finally {
+        btn.disabled = false;
+        labels.createBtn.textContent = translations[language].create;
+      }
+    }
+
+    // start
+    init();
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Dashboard - Consumer | HaatBazaar</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <div class="header">
+    <div class="brand">
+      <img src="images/logo.png" alt="logo">
+      <div>
+        <div style="font-weight:700;color:#166831;">HaatBazaar</div>
+        <div class="muted" style="font-size:12px;">Consumer Dashboard</div>
+      </div>
+    </div>
+
+    <div class="searchbar">
+      <input type="search" placeholder="search products here" id="searchConsumer">
+    </div>
+
+    <div class="header-right">
+      <a href="profile.html" class="muted">Profile</a>
+      <a href="login.html" class="muted">Log out</a>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="hero">
+      <div class="hero-left">
+        <h2>FRESH PRODUCE — DOORSTEP DELIVERY</h2>
+        <p>Explore seasonal vegetables, weekly deals, and new arrivals sourced directly from local farms.</p>
+      </div>
+      <div class="badge center">Shop</div>
+    </div>
+
+    <div class="section">
+      <h3>Deal of the Day</h3>
+      <div id="dealOfDay" class="deal-card">
+        <img src="images/background.jpg" alt="deal">
+        <div class="deal-content">
+          <h3>Bell Pepper - Special Price</h3>
+          <p>Fresh bell peppers — buy 2kg and get 10% off.</p>
+        </div>
+        <div>
+          <div class="badge">Buy Now</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Explore Popular Products</h3>
+      <div id="popularConsumer" class="product-grid"></div>
+    </div>
+
+    <div class="section">
+      <h3>New Arrivals</h3>
+      <div id="newConsumer" class="product-grid"></div>
+    </div>
+
+  </div>
+
+<script>
+const items = [
+  {id:201, title:'Lady Finger / Okra - 1kg', price:'Rs146.00', img:'images/farmer.jpg', popular:true, new:false},
+  {id:202, title:'Green Pumpkin - 1kg', price:'Rs117.00', img:'images/background.jpg', popular:true, new:true},
+  {id:203, title:'Bell Pepper - 1kg', price:'Rs560.00', img:'images/background.jpg', popular:true, new:true},
+  {id:204, title:'Local Cucumber - 1kg', price:'Rs146.00', img:'images/background.jpg', popular:false, new:true},
+  {id:205, title:'Cauliflower - 1kg', price:'Rs249.00', img:'images/background.jpg', popular:false, new:false},
+  {id:206, title:'Tomato - 1kg', price:'Rs105.00', img:'images/background.jpg', popular:false, new:false}
+];
+
+function card(p) {
+  const d = document.createElement('div'); d.className='product-card';
+  d.innerHTML = `
+    <img src="${p.img}">
+    <div class="product-info"><h4>${p.title}</h4><p class="muted">${p.price}</p></div>
+    <div class="product-actions">
+      <div class="qty">
+        <button class="dec">-</button>
+        <span class="qtyVal">1</span>
+        <button class="inc">+</button>
+      </div>
+      <button class="add-btn" data-id="${p.id}">Add to Cart</button>
+    </div>
+  `;
+  d.querySelector('.dec').onclick = () => { const el=d.querySelector('.qtyVal'); let v=parseInt(el.textContent); if(v>1) el.textContent=v-1; };
+  d.querySelector('.inc').onclick = () => { const el=d.querySelector('.qtyVal'); el.textContent = parseInt(el.textContent)+1; };
+  d.querySelector('.add-btn').onclick = ()=> alert(p.title + ' added to cart (demo)');
+  return d;
+}
+
+function render() {
+  const pop = document.getElementById('popularConsumer');
+  const nw = document.getElementById('newConsumer');
+  pop.innerHTML=''; nw.innerHTML='';
+  items.filter(x=>x.popular).forEach(i=> pop.appendChild(card(i)));
+  items.filter(x=>x.new).forEach(i=> nw.appendChild(card(i)));
+}
+
+document.getElementById('searchConsumer').addEventListener('input',(e)=> {
+  const q=e.target.value.toLowerCase();
+  document.querySelectorAll('.product-card').forEach(card=> {
+    card.style.display = card.querySelector('h4').textContent.toLowerCase().includes(q) ? 'flex' : 'none';
+  });
+});
+
+render();
+</script>
+
+</body>
+</html>

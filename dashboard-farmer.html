@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Dashboard - Farmer | HaatBazaar</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- header -->
+  <div class="header">
+    <div class="brand">
+      <img src="images/logo.png" alt="logo">
+      <div>
+        <div style="font-weight:700;color:#166831;">HaatBazaar</div>
+        <div class="muted" style="font-size:12px;">Farmer Dashboard</div>
+      </div>
+    </div>
+
+    <div class="searchbar">
+      <input type="search" placeholder="search products here" id="searchInput">
+    </div>
+
+    <div class="header-right">
+      <a href="profile.html" class="muted">Profile</a>
+      <a href="login.html" class="muted">Log out</a>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="hero">
+      <div class="hero-left">
+        <h2>GREENS FROM LOCAL FARMS</h2>
+        <p>We help farmers list fresh produce and reach local customers. Manage inventory, see orders, and promote new arrivals.</p>
+      </div>
+      <div class="badge center">Farmer Tools</div>
+    </div>
+
+    <!-- Explore Popular -->
+    <div class="section">
+      <h3>Explore Popular Products</h3>
+      <div id="popularGrid" class="product-grid"></div>
+    </div>
+
+    <!-- New Arrivals -->
+    <div class="section">
+      <h3>New Arrivals</h3>
+      <div id="newGrid" class="product-grid"></div>
+    </div>
+
+    <!-- Deal of the Day -->
+    <div class="section">
+      <h3>Deal of the Day</h3>
+      <div class="deal-card">
+        <img id="dealImg" src="images/background.jpg" alt="deal">
+        <div class="deal-content">
+          <h3 id="dealTitle">Local Cucumber - 1kg</h3>
+          <p id="dealDesc">Fresh, organic cucumber — limited supply for today.</p>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <div class="badge">20% OFF</div>
+            <div class="muted">Valid today only</div>
+          </div>
+        </div>
+        <div>
+          <button class="add-btn" id="promoteBtn">Promote</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+<script>
+/* Sample data - you can load from backend later */
+const products = [
+  {id:1, title:'Lady Finger / Okra - 1kg', price:'Rs146.00', img:'images/farmer.jpg', popular:true, new:false},
+  {id:2, title:'Green Pumpkin - 1kg', price:'Rs117.00', img:'images/background.jpg', popular:true, new:true},
+  {id:3, title:'Bell Pepper - 1kg', price:'Rs560.00', img:'images/background.jpg', popular:true, new:false},
+  {id:4, title:'Local Cucumber - 1kg', price:'Rs146.00', img:'images/background.jpg', popular:true, new:true},
+  {id:5, title:'Bitter Gourd - 1kg', price:'Rs176.00', img:'images/background.jpg', popular:false, new:true},
+  {id:6, title:'Cauliflower - 1kg', price:'Rs249.00', img:'images/background.jpg', popular:false, new:false},
+  {id:7, title:'Tomato - 1kg', price:'Rs105.00', img:'images/background.jpg', popular:false, new:false},
+  {id:8, title:'Beetroot - 500g', price:'Rs80.00', img:'images/background.jpg', popular:false, new:false}
+];
+
+function createCard(p) {
+  const div = document.createElement('div');
+  div.className = 'product-card';
+  div.innerHTML = `
+    <img src="${p.img}" alt="${p.title}">
+    <div class="product-info">
+      <h4>${p.title}</h4>
+      <p class="muted">${p.price}</p>
+    </div>
+    <div class="product-actions">
+      <div class="qty">
+        <button class="dec">-</button>
+        <span class="qtyVal">1</span>
+        <button class="inc">+</button>
+      </div>
+      <button class="add-btn" data-id="${p.id}">Add to Cart</button>
+    </div>
+  `;
+  // attach qty handlers
+  div.querySelector('.dec').onclick = () => {
+    const el=div.querySelector('.qtyVal'); let v=parseInt(el.textContent); if(v>1) el.textContent = v-1;
+  };
+  div.querySelector('.inc').onclick = () => {
+    const el=div.querySelector('.qtyVal'); let v=parseInt(el.textContent); el.textContent = v+1;
+  };
+  div.querySelector('.add-btn').onclick = () => {
+    alert(p.title + ' added to cart (demo)');
+  };
+  return div;
+}
+
+function renderGrids() {
+  const popular = document.getElementById('popularGrid');
+  const newg = document.getElementById('newGrid');
+  popular.innerHTML=''; newg.innerHTML='';
+  products.filter(x=>x.popular).forEach(p=> popular.appendChild(createCard(p)));
+  products.filter(x=>x.new).forEach(p=> newg.appendChild(createCard(p)));
+}
+
+// search
+document.getElementById('searchInput').addEventListener('input', (e)=>{
+  const q = e.target.value.trim().toLowerCase();
+  const all = document.querySelectorAll('.product-card');
+  all.forEach(card=> {
+    const title = card.querySelector('h4').textContent.toLowerCase();
+    card.style.display = title.includes(q) ? 'flex' : 'none';
+  });
+});
+
+renderGrids();
+</script>
+
+</body>
+</html>
